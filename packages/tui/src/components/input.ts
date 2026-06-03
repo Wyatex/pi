@@ -22,6 +22,8 @@ export class Input implements Component, Focusable {
 	public onSubmit?: (value: string) => void;
 	public onEscape?: () => void;
 
+	public onChange?: (value: string) => void;
+
 	/** Focusable interface - set by TUI when focus changes */
 	focused: boolean = false;
 
@@ -43,6 +45,11 @@ export class Input implements Component, Focusable {
 	setValue(value: string): void {
 		this.value = value;
 		this.cursor = Math.min(this.cursor, value.length);
+		this.notifyChange();
+	}
+
+	private notifyChange(): void {
+		this.onChange?.(this.value);
 	}
 
 	handleInput(data: string): void {
@@ -219,6 +226,7 @@ export class Input implements Component, Focusable {
 
 		this.value = this.value.slice(0, this.cursor) + char + this.value.slice(this.cursor);
 		this.cursor += char.length;
+		this.notifyChange();
 	}
 
 	private handleBackspace(): void {
@@ -231,6 +239,7 @@ export class Input implements Component, Focusable {
 			const graphemeLength = lastGrapheme ? lastGrapheme.segment.length : 1;
 			this.value = this.value.slice(0, this.cursor - graphemeLength) + this.value.slice(this.cursor);
 			this.cursor -= graphemeLength;
+			this.notifyChange();
 		}
 	}
 
@@ -243,6 +252,7 @@ export class Input implements Component, Focusable {
 			const firstGrapheme = graphemes[0];
 			const graphemeLength = firstGrapheme ? firstGrapheme.segment.length : 1;
 			this.value = this.value.slice(0, this.cursor) + this.value.slice(this.cursor + graphemeLength);
+			this.notifyChange();
 		}
 	}
 
@@ -254,6 +264,7 @@ export class Input implements Component, Focusable {
 		this.lastAction = "kill";
 		this.value = this.value.slice(this.cursor);
 		this.cursor = 0;
+		this.notifyChange();
 	}
 
 	private deleteToLineEnd(): void {
@@ -263,6 +274,7 @@ export class Input implements Component, Focusable {
 		this.killRing.push(deletedText, { prepend: false, accumulate: this.lastAction === "kill" });
 		this.lastAction = "kill";
 		this.value = this.value.slice(0, this.cursor);
+		this.notifyChange();
 	}
 
 	private deleteWordBackwards(): void {
@@ -284,6 +296,7 @@ export class Input implements Component, Focusable {
 
 		this.value = this.value.slice(0, deleteFrom) + this.value.slice(this.cursor);
 		this.cursor = deleteFrom;
+		this.notifyChange();
 	}
 
 	private deleteWordForward(): void {
@@ -304,6 +317,7 @@ export class Input implements Component, Focusable {
 		this.lastAction = "kill";
 
 		this.value = this.value.slice(0, this.cursor) + this.value.slice(deleteTo);
+		this.notifyChange();
 	}
 
 	private yank(): void {
@@ -315,6 +329,7 @@ export class Input implements Component, Focusable {
 		this.value = this.value.slice(0, this.cursor) + text + this.value.slice(this.cursor);
 		this.cursor += text.length;
 		this.lastAction = "yank";
+		this.notifyChange();
 	}
 
 	private yankPop(): void {
@@ -333,6 +348,7 @@ export class Input implements Component, Focusable {
 		this.value = this.value.slice(0, this.cursor) + text + this.value.slice(this.cursor);
 		this.cursor += text.length;
 		this.lastAction = "yank";
+		this.notifyChange();
 	}
 
 	private pushUndo(): void {
@@ -345,6 +361,7 @@ export class Input implements Component, Focusable {
 		this.value = snapshot.value;
 		this.cursor = snapshot.cursor;
 		this.lastAction = null;
+		this.notifyChange();
 	}
 
 	private moveWordBackwards(): void {
@@ -369,6 +386,7 @@ export class Input implements Component, Focusable {
 		// Insert at cursor position
 		this.value = this.value.slice(0, this.cursor) + cleanText + this.value.slice(this.cursor);
 		this.cursor += cleanText.length;
+		this.notifyChange();
 	}
 
 	invalidate(): void {

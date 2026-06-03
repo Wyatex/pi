@@ -1,0 +1,20 @@
+{
+	"name": "pi-tui-examples",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"01": "npx tsx 01-hello-world.ts",
+		"02": "npx tsx 02-text-and-box.ts",
+		"03": "npx tsx 03-input-and-events.ts",
+		"04": "npx tsx 04-overlays.ts",
+		"05": "npx tsx 05-select-list.ts",
+		"06": "npx tsx 06-markdown.ts",
+		"07": "npx tsx 07-editor.ts",
+		"08": "npx tsx 08-custom-component.ts",
+		"all": "for %f in (0*.ts) do npx tsx %f & echo. & pause"
+	},
+	"dependencies": {
+		"@earendil-works/pi-tui": "file:..",
+		"tsx": "^4.19.0"
+	}
+}
